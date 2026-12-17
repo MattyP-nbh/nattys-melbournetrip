@@ -106,6 +106,8 @@ main{padding:28px 0 48px}
 .pop h3{font-size:22px}
 .pop p{margin:4px 0 10px;color:var(--mut);font-size:14px}
 .pop .x{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;font-size:22px;cursor:pointer}
+.gmaplink{position:absolute;right:10px;bottom:28px;z-index:500;background:#111;color:#fff;font-weight:600;font-size:13px;padding:10px 14px;text-decoration:none}
+.pop{z-index:600!important}
 .hint{position:absolute;left:10px;bottom:10px;background:#fff;border:1px solid var(--line);padding:6px 10px;font-size:13px;color:var(--mut)}
 @media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.mapbox{position:relative;top:0;height:62vh}}
 </style>
@@ -114,6 +116,7 @@ main{padding:28px 0 48px}
   <div class="mapbox">
    <div id="map" aria-label="Map of Melbourne with every spot pinned"></div>
    <div class="jump" id="jump"></div>
+   <a class="gmaplink" href="https://www.google.com/maps/d/viewer?mid=1j5Hb9HSROlEqQ16qtJLTCaxCYariw8c" target="_blank" rel="noopener">Open in Google Maps</a>
    <div class="hint" id="hint">Drag to move, pinch or use + to zoom. Tap a pin.</div>
    <div class="pop" id="pop" role="dialog" aria-live="polite"></div>
   </div>
