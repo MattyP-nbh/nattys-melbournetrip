@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Natty's Melbourne</title>
+<meta name="claude:search" content="A personal Melbourne travel guide with coffee, food, bars, late-night clubs, art and culture, and neighbourhoods to wander. Tabs filter the list, a hand-drawn street map shows every spot as a coloured pin, and a location picker sorts places by walking distance. Clean editorial magazine styling: white pages, bold black sans-serif headlines and thin rules, like a city food and culture guide.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--panel:#fff;--soft:#f5f4f1;--line:#e3e1dc;--ink:#111;--mut:#6b6862;--tape:#111;--coffee:#a85a14;--food:#c8381e;--drinks:#0b7f81;--late:#b0156f;--culture:#5d43b8;--wander:#1f5fbf;--veg:#2a7d43}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:800;line-height:1.05;margin:0;letter-spacing:-.02em}
+a{color:inherit}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.mast{border-bottom:1px solid var(--ink)}
+.mast .wrap{display:flex;justify-content:space-between;align-items:center;min-height:56px;gap:12px}
+.mast b{font-family:"Inter Tight",sans-serif;font-weight:800;font-size:22px;letter-spacing:-.03em}
+.mast span{color:var(--mut);font-size:14px}
+header{padding:28px 0 24px;border-bottom:1px solid var(--line)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:40px;align-items:end}
+.kick{font-size:14px;font-weight:600;color:var(--food);margin-bottom:12px}
+h1{font-size:clamp(38px,5.4vw,64px);max-width:14ch}
+.sub{color:var(--mut);margin:14px 0 0;max-width:52ch;font-size:17px}
+.note{border-top:3px solid var(--ink);padding-top:14px;font-family:"Source Serif 4",Georgia,serif;font-size:18px;line-height:1.55}
+.note p{margin:0 0 10px}.note p:last-child{margin:0;color:var(--mut);font:14px/1.5 Inter,sans-serif}
+@media(max-width:820px){.hgrid{grid-template-columns:minmax(0,1fr);gap:24px}}
+</style>
+<div class="mast"><div class="wrap"><b>Natty's Melbourne</b><span>A guide from Matty P</span></div></div>
+<header>
+ <div class="wrap hgrid">
+  <div>
+   <div class="kick">City guide · Melbourne</div>
+   <h1>Where to eat, drink and wander in Melbourne</h1>
+   <p class="sub">Coffee, food, bars, late nights, art and the neighbourhoods worth getting lost in. Every spot is on the map, so you can see what's close to wherever you end up.</p>
+  </div>
+  <div class="note">
+   <p>Natty, here's a few from each category that I've loved over the years. I could go on forever, you honestly need 3 to 6 months of food there. I've sprayed my favourites, plus a few current picks from Time Out, Broadsheet and others so it's not all stuck in my era.</p>
+   <p>Black tag = my pick. Green leaf = vegetarian or vegan friendly. Tip: trams are free inside the CBD zone.</p>
+  </div>
+ </div>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:26px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;min-height:50px;padding:0;border:0;border-bottom:3px solid transparent;background:none;cursor:pointer;font-weight:600;font-size:15px;color:var(--mut);display:flex;align-items:center;gap:8px}
+.tab i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--ink))}
+.tab[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0}
+.tools label{font-weight:600;font-size:14px}
+select{min-height:44px;font-size:16px;background:#fff;border:1px solid var(--ink);border-radius:0;padding:0 10px}
+.vt,.here{min-height:44px;padding:0 14px;border:1px solid var(--ink);background:#fff;border-radius:0;cursor:pointer;font-weight:600;font-size:14px}
+.vt[aria-pressed=true]{background:var(--veg);border-color:var(--veg);color:#fff}
+.here[aria-pressed=true]{background:var(--ink);color:#fff}
+.srcs{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;padding:0 0 10px}
+.srcs button{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--ink);background:#fff;font-weight:600;font-size:13px;cursor:pointer;margin-left:-1px}
+.srcs button:first-child{margin-left:0}
+.srcs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.srcs button span{color:var(--mut);font-weight:500;margin-left:4px}.srcs button[aria-pressed=true] span{color:#ccc}
+@media(max-width:700px){.bar{position:static}.tools{display:grid;grid-template-columns:auto minmax(0,1fr);}.tools .here,.tools .vt{grid-column:span 1}.tools select{width:100%}}
+</style>
+<div class="bar">
+ <div class="wrap">
+  <div class="tabs" id="tabs" role="toolbar" aria-label="Categories"></div>
+  <div class="tools">
+   <button class="here" id="gpsb">Use my location</button>
+   <label for="near">I'm near</label>
+   <select id="near"></select>
+   <button class="here" id="tapmode" aria-pressed="false">Tap map to set my spot</button>
+   <button class="vt" id="veg" aria-pressed="false">Veggie friendly only</button>
+  </div>
+  <div class="srcs" id="srcs" role="group" aria-label="Whose picks"></div>
+ </div>
+</div>
+
+<style>
+main{padding:28px 0 48px}
+.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:36px;align-items:start}
+.mapbox{position:sticky;top:178px;background:#f3f2ee;border:1px solid var(--line);overflow:hidden;height:calc(100vh - 198px);min-height:420px}
+#map{width:100%;height:100%;display:block}
+.mapbox.tap #map{cursor:crosshair}
+.jump,.pop,.hint{z-index:500}
+.leaflet-control-zoom a{width:44px!important;height:44px!important;line-height:44px!important;border-radius:0!important;color:#111!important}
+.leaflet-bar{border:1px solid #111!important;border-radius:0!important;box-shadow:none!important}
+.leaflet-tooltip{font:600 13px Inter,sans-serif;border-radius:0;border:1px solid #111;box-shadow:none}
+.hint{bottom:28px}.pop{bottom:28px}
+.zoom{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:0;border:1px solid var(--ink)}
+.zoom button{width:44px;height:44px;border:0;background:#fff;font-size:22px;font-weight:600;cursor:pointer}
+.zoom button+button{border-top:1px solid var(--ink)}
+.jump{position:absolute;top:10px;left:10px;right:70px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.jump button{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--ink);background:#fff;font-weight:600;font-size:13px;cursor:pointer}
+.pop{position:absolute;left:10px;right:10px;bottom:10px;background:#fff;border:1px solid var(--ink);border-top:3px solid var(--ink);padding:12px 44px 14px 14px;display:none}
+.pop.on{display:block}
+.pop h3{font-size:22px}
+.pop p{margin:4px 0 10px;color:var(--mut);font-size:14px}
+.pop .x{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;font-size:22px;cursor:pointer}
+.hint{position:absolute;left:10px;bottom:10px;background:#fff;border:1px solid var(--line);padding:6px 10px;font-size:13px;color:var(--mut)}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.mapbox{position:relative;top:0;height:62vh}}
+</style>
+<main class="wrap">
+ <div class="layout">
+  <div class="mapbox">
+   <div id="map" aria-label="Map of Melbourne with every spot pinned"></div>
+   <div class="jump" id="jump"></div>
+   <div class="hint" id="hint">Drag to move, pinch or use + to zoom. Tap a pin.</div>
+   <div class="pop" id="pop" role="dialog" aria-live="polite"></div>
+  </div>
+
+<style>
+.listhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:12px;border-bottom:3px solid var(--ink);flex-wrap:wrap}
+.listhead h2{font-size:clamp(32px,5vw,48px)}
+.count{color:var(--mut);font-size:14px}
+.cards{display:grid}
+.card{border-bottom:1px solid var(--line);padding:20px 0;scroll-margin-top:190px}
+.card.hl{background:var(--soft);box-shadow:-12px 0 0 var(--soft),12px 0 0 var(--soft)}
+.card.skip h3{color:var(--mut)}
+.cat{font-size:13px;font-weight:600;color:var(--c);margin-bottom:6px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.card h3{font-size:28px}
+.where{color:var(--mut);font-size:14px;margin-top:4px}
+.dist{flex:none;font-weight:600;font-size:13px;color:var(--mut);text-align:right;max-width:9em}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tg{font-size:12px;font-weight:600;padding:3px 8px;border:1px solid var(--line);color:var(--mut)}
+.tg.m{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tg.v{color:var(--veg);border-color:var(--veg)}
+.tg.s{color:var(--food);border-color:var(--food)}
+.card p{margin:0 0 10px;font-family:"Source Serif 4",Georgia,serif;font-size:17px;line-height:1.55}
+.card p b{font-family:Inter,sans-serif;font-size:15px}
+.card blockquote{margin:4px 0 14px;padding:0 0 0 16px;border-left:3px solid var(--ink);font-family:"Source Serif 4",Georgia,serif;font-style:italic;font-size:19px;line-height:1.45}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts a,.acts button{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;font-weight:600;font-size:14px;text-decoration:none;cursor:pointer;border:1px solid var(--ink)}
+.acts a{background:var(--ink);color:#fff}
+.acts button{background:#fff}
+.sec{font-family:"Inter Tight",sans-serif;font-weight:800;font-size:26px;letter-spacing:-.02em;margin:30px 0 0;padding-bottom:8px;border-bottom:1px solid var(--ink);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sec::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}
+.sec small{font:400 14px/1.4 Inter,sans-serif;color:var(--mut);flex-basis:100%}
+.cards>.grp:first-child .sec{margin-top:10px}
+button.sec{width:100%;background:none;border:0;border-bottom:1px solid var(--ink);color:var(--ink);text-align:left;cursor:pointer;min-height:52px;padding:0 0 8px}
+.sec .n{font:600 13px Inter,sans-serif;color:var(--mut)}
+.sec .chev{margin-left:auto;width:12px;height:12px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg) translateY(-3px);transition:transform .2s}
+.grp.shut .chev{transform:rotate(-45deg)}
+.grp.shut .gb{display:none}
+.allb{margin-left:auto;min-height:44px;padding:0 14px;border:1px solid var(--ink);background:#fff;font-weight:600;font-size:13px;cursor:pointer}
+.allb[hidden]{display:none}
+.empty{color:var(--mut);padding:24px 0}
+</style>
+  <section aria-live="polite">
+   <div class="listhead"><h2 id="lt">Everything</h2><span class="count" id="ct"></span><button class="allb" id="all">Expand or collapse all</button></div>
+   <div class="cards" id="cards"></div>
+  </section>
+ </div>
+</main>
+
+<style>
+footer{border-top:3px solid var(--ink);padding:28px 0 48px;color:var(--mut);font-size:14px;background:var(--soft)}
+footer h2{font-size:26px;color:var(--ink);margin-bottom:10px}
+footer ul{margin:10px 0 0;padding-left:18px}
+footer a{color:var(--ink)}
+</style>
+<footer>
+ <div class="wrap">
+  <h2>Before you go</h2>
+  <p>Places checked in December 2026, but hours and menus change, so peek at Google Maps or Instagram before heading out. Pins are placed by hand and can be off by a few doors, the Directions button always takes you to the real address. Picks from other publications are labelled with where they came from.</p>
+  <ul>
+   <li><a href="https://www.timeout.com/melbourne/things-to-do/the-best-free-things-to-do-in-melbourne">Time Out: best free things to do</a></li>
+   <li><a href="https://www.timeout.com/melbourne/restaurants/the-best-cafes-in-melbourne">Time Out: best cafés</a></li>
+   <li><a href="https://www.timeout.com/melbourne/bars/the-best-bars-in-melbourne">Time Out: best bars</a></li>
+   <li><a href="https://www.timeout.com/melbourne/restaurants/cheap-eats-in-melbourne">Time Out: cheap eats</a></li>
+   <li><a href="https://www.timeout.com/melbourne/restaurants/the-best-vegetarian-restaurants-in-melbourne">Time Out: best restaurants for vegetarians</a></li>
+   <li><a href="https://www.broadsheet.com.au/melbourne/guides/best-vegetarian-restaurants">Broadsheet: best vegetarian restaurants</a></li>
+   <li><a href="https://www.broadsheet.com.au/melbourne/food-and-drink">Broadsheet: Melbourne food and drink</a></li>
+   <li><a href="https://www.timeout.com/melbourne/area-guides">Time Out: area guides</a></li>
+  </ul>
+ </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const CATS=[
+ {id:'all',name:'Everything',col:'var(--ink)'},
+ {id:'coffee',name:'Coffee',col:'var(--coffee)',hex:'#a85a14'},
+ {id:'food',name:'Food',col:'var(--food)',hex:'#c8381e'},
+ {id:'drinks',name:'Drinks',col:'var(--drinks)',hex:'#0b7f81'},
+ {id:'late',name:'Late night',col:'var(--late)',hex:'#b0156f'},
+ {id:'culture',name:'Art and culture',col:'var(--culture)',hex:'#5d43b8'},
+ {id:'wander',name:'Places to wander',col:'var(--wander)',hex:'#1f5fbf'}
+];
+const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
+const M='Matty';
+// c=category, s=suburb, src=who recommends, v: 1 fully veg/vegan, 2 good veg options, k: skip list, q: maps search
+const P=[
+ // COFFEE
+ {n:'Small Batch',c:'coffee',s:'North Melbourne',a:-37.8005,o:144.9455,src:M,t:'One of my favourites.',x:'Roastery cellar door on Little Howard St with great pastries. Weekdays plus Saturday mornings only.',q:'Small Batch Roasting Co Little Howard St North Melbourne'},
+ {n:"Aunty Peg's",c:'coffee',s:'Collingwood',a:-37.8047,o:144.9858,src:M,t:"Proud Mary's roastery, only coffee. Proud Mary's is the cafe. So good!!",q:"Aunty Peg's Wellington St Collingwood"},
+ {n:'Proud Mary',c:'coffee',s:'Collingwood',a:-37.8031,o:144.9846,src:M,src2:'Time Out',t:'The cafe arm of Aunty Peg\'s. So good!!',x:'Currently top of Time Out\'s best cafés list, with a strong brunch menu.',v:2,q:'Proud Mary Oxford St Collingwood'},
+ {n:'Code Black',c:'coffee',s:'Brunswick',a:-37.7700,o:144.9616,src:M,t:'Worked here for a while. Unbelievable coffee.',x:'Huge warehouse roastery just off Sydney Rd, open daily 7am to 5pm.',q:'Code Black Coffee Weston St Brunswick'},
+ {n:'Seven Seeds',c:'coffee',s:'Carlton',a:-37.8027,o:144.9610,src:M,t:'OG owners of St Ali. St Ali was one of the first to start the coffee scene in Melbourne.',x:'Their original roastery and cafe on Berkeley St.',q:'Seven Seeds Berkeley St Carlton'},
+ {n:'Market Lane',c:'coffee',s:'Prahran Market',a:-37.8462,o:144.9908,src:M,t:'Another unreal coffee brand. A few stores in the city as well.',x:'Pin is the original at Prahran Market, pair it with a market wander.',q:'Market Lane Coffee Prahran Market'},
+ {n:'Brother Baba Budan',c:'coffee',s:'CBD, Little Bourke St',a:-37.8136,o:144.9630,src:M,t:'Another one of the OGs, so much love for this place.',x:'Tiny Seven Seeds cafe with chairs hanging off the ceiling.',q:'Brother Baba Budan Little Bourke St Melbourne'},
+ {n:'Dukes',c:'coffee',s:'CBD, Flinders Lane',a:-37.8163,o:144.9650,src:M,t:'CBD.',x:'Easy stop between Fed Square and the laneways.',q:'Dukes Coffee Roasters Flinders Lane Melbourne'},
+ {n:'St Ali',c:'coffee',s:'South Melbourne',a:-37.8306,o:144.9585,src:'Time Out',x:'Café-roastery down a laneway, opened 2005 and still on Time Out\'s best cafés list. Close to South Melbourne Market.',q:'St Ali Yarra Place South Melbourne'},
+ {n:'Good Measure',c:'coffee',s:'Carlton',a:-37.8003,o:144.9668,src:'Time Out',x:'Coffee by day, cocktail bar at night. Time Out says to order the Mont Blanc coffee.',q:'Good Measure Carlton'},
+ {n:'Industry Beans',c:'coffee',s:'Fitzroy',a:-37.7987,o:144.9812,src:M,k:1,t:'Avoid these days. Was another one of the OGs but pretty average now.',q:'Industry Beans Rose St Fitzroy'},
+ {n:'Top Paddock',c:'coffee',s:'Richmond',a:-37.8316,o:144.9975,src:M,k:1,t:'Unreal back in the day. Owners would build them up then sell at the top of their game, new owners trade off the name for a bit. Still good, just not like it was.',q:'Top Paddock Church St Richmond'},
+ {n:'Higher Ground',c:'coffee',s:'CBD, Little Bourke St',a:-37.8160,o:144.9552,src:M,k:1,t:'Same story as Top Paddock. Still good, but not what it was.',q:'Higher Ground Little Bourke St Melbourne'},
+ {n:'Kettle Black',c:'coffee',s:'South Melbourne',a:-37.8356,o:144.9718,src:M,k:1,t:'Same story again. Was unreal, now trading off the name a bit.',q:'Kettle Black Albert Rd South Melbourne'},
+ // FOOD
+ {n:'Stalactites',c:'food',s:'CBD, Lonsdale St',a:-37.8111,o:144.9668,src:M,t:'24 hour Greek restaurant.',quote:'I have stumbled out of Wah Wah Lounge at 7am in the morning and tried to eat gyros here after eating 5 pingers way too many times.',x:'Gyros are the famous bit, so check the menu for the veg plates.',q:'Stalactites Restaurant Lonsdale St Melbourne'},
+ {n:'Rice Paper Scissors',c:'food',s:'CBD, Hardware Lane',a:-37.8127,o:144.9608,src:M,t:'South East Asian fusion, was one of my favourites back in the day.',x:'Moved from Liverpool St to 15 Hardware Lane. There\'s also one on Brunswick St, Fitzroy.',v:2,q:'Rice Paper Scissors Hardware Lane Melbourne'},
+ {n:'Mjølner',c:'food',s:'CBD, Hardware St',a:-37.8121,o:144.9601,src:M,t:'Expensive, but heard great things.',x:'Viking-themed, you can drink out of a horn. It\'s very meat-heavy, so call ahead about veg options.',q:'Mjolner Hardware St Melbourne'},
+ {n:'Gimlet',c:'food',s:'CBD, Russell St',a:-37.8160,o:144.9700,src:M,t:'Again expensive, but heard great things.',x:'Fancy night out, book ahead.',q:'Gimlet Cavendish House Russell St Melbourne'},
+ {n:'Shanghai Street',c:'food',s:'Chinatown',a:-37.8132,o:144.9636,src:M,t:'China Town. Cheap, fast, BYO, gets wild.',x:'Famous for xiao long bao, and the veg dumplings in chilli oil get good reviews. Two outposts on Little Bourke St.',v:2,q:'Shanghai Street Little Bourke St Melbourne'},
+ {n:'Shanghai Village',c:'food',s:'Chinatown',a:-37.8113,o:144.9693,src:M,t:'Cheap, fast, BYO, gets wild.',x:'Plates of dumplings for under $10 and a buzzing room. Good pre-drinks dinner.',q:'Shanghai Village Little Bourke St Melbourne'},
+ {n:'South Melbourne Market',c:'food',s:'South Melbourne',a:-37.8325,o:144.9565,src:M,t:'So good!!',x:'Graze your way round, then coffee at St Ali around the corner.',v:2,q:'South Melbourne Market'},
+ {n:'Tahina',c:'food',s:'Northcote, High St',a:-37.7755,o:144.9993,src:M,src2:'Broadsheet',t:'Northcote, one of my picks.',x:'Broadsheet says it\'s entirely vegetarian Israeli street food with vegan options. Small, cheap and very good.',v:1,q:'Tahina 223 High St Northcote'},
+ {n:'Udon Yasan',c:'food',s:'CBD',a:-37.8126,o:144.9598,src:M,src2:'Time Out',t:'Great little spot.',x:'Also on Time Out\'s cheap eats list.',q:'Udon Yasan Melbourne'},
+ {n:'OMI 380',c:'food',s:'CBD, Lonsdale St',a:-37.8124,o:144.9612,src:M,t:'Ramen.',x:'Big Japanese food hall: wagyu, bakery, matcha, gelato and sake. Lots of wagyu, so veggie-wise head for the bakery and matcha bar.',q:'OMI 380 Lonsdale St Melbourne'},
+ {n:'Izakaya Domo',c:'food',s:'CBD, Little Collins St',a:-37.8140,o:144.9705,src:M,t:'Ramen.',x:'Hidden multi-level izakaya that feels like a little Japanese town. Another one in GPO Postal Lane.',q:'Izakaya Domo Little Collins St Melbourne'},
+ {n:'Bodega Underground',c:'food',s:'Chinatown',a:-37.8109,o:144.9708,src:M,t:'Mexican.',x:'OpenTable lists it among the city\'s vegetarian and vegan restaurants, so a strong one for you.',v:1,q:'Bodega Underground Melbourne'},
+ {n:'Hecho en Mexico',c:'food',s:'CBD, Hardware Lane',a:-37.8131,o:144.9611,src:M,t:'Mexican on Hardware Lane.',q:'Hecho en Mexico Hardware Lane Melbourne'},
+ {n:'Smith & Daughters',c:'food',s:'Collingwood',a:-37.8062,o:144.9849,src:M,t:'The vegan place is still open!! Looks like the concept has changed though.',x:'Now Smith & Daughters Social Club: casual and heavy on the snacks, from plant-based chef Shannon Martinez.',v:1,q:'Smith and Daughters Cambridge St Collingwood'},
+ {n:'Vegie Bar',c:'food',s:'Fitzroy, Brunswick St',a:-37.7975,o:144.9786,src:M,t:'Unreal as well.',x:'Fitzroy institution, all vegetarian and vegan.',v:1,q:'Vegie Bar Brunswick St Fitzroy'},
+ {n:"Ballard's",c:'food',s:'Thornbury, High St',a:-37.7585,o:145.0010,src:'Time Out',x:'Time Out named it Australia\'s best vegan bar. Worth the trip up High St past Northcote.',v:1,q:"Ballard's 915 High St Thornbury"},
+ {n:'Shu',c:'food',s:'Collingwood',a:-37.8028,o:144.9838,src:'OpenTable',x:'Vegan Sichuan with a 10-course degustation. A proper night out.',v:1,q:'Shu Restaurant Collingwood'},
+ {n:'Gong De Lin',c:'food',s:'CBD, Swanston St',a:-37.8110,o:144.9650,src:'Urban List',x:'Cheap and cheerful vegan Chinese, handy for a quick city lunch.',v:1,q:'Gong De Lin 264 Swanston St Melbourne'},
+ {n:'Tofulicious',c:'food',s:'Richmond, Bridge Rd',a:-37.8185,o:144.9885,src:'Urban List',x:'Plant-based and listed by a couple of guides among the city\'s best vegan spots.',v:1,q:'Tofulicious 78 Bridge Rd Richmond'},
+ {n:'Sister of Soul',c:'food',s:'St Kilda',a:-37.8676,o:144.9789,src:'Broadsheet',x:'Vegetarian cafe on Broadsheet\'s best vegetarian list. Good brunch before the St Kilda foreshore.',v:1,q:'Sister of Soul St Kilda'},
+ {n:"Colonel Tan's",c:'food',s:'Prahran, Chapel St',a:-37.8497,o:144.9937,src:'OpenTable',x:'Thai with lots of vegan dishes, in the same building as Revolver.',v:2,q:"Colonel Tan's Chapel St Prahran"},
+ {n:'Funghi e Tartufo',c:'food',s:'CBD',a:-37.8138,o:144.9577,src:'Good Food Guide',x:'Vegan Italian near Whitehart Bar, so dinner and drinks sorted.',v:1,q:'Funghi e Tartufo Melbourne'},
+ // DRINKS
+ {n:'Naked for Satan',c:'drinks',s:'Fitzroy, Brunswick St',a:-37.7994,o:144.9781,src:M,x:'Rooftop over Brunswick St.',q:'Naked for Satan Brunswick St Fitzroy'},
+ {n:'Her',c:'drinks',s:'CBD, Lonsdale St',a:-37.8118,o:144.9640,src:M,x:'Multi-level venue: bar downstairs, music room, Thai BBQ and a rooftop.',q:'Her Melbourne 270 Lonsdale St'},
+ {n:'Riverland',c:'drinks',s:'Fed Square, on the river',a:-37.8190,o:144.9700,src:M,x:'Beer garden in the old wharf vaults under Fed Square, right on the Yarra.',q:'Riverland Bar Federation Wharf Melbourne'},
+ {n:'Section 8',c:'drinks',s:'CBD, Tattersalls Lane',a:-37.8112,o:144.9656,src:M,x:'Shipping container bar in an old car park off Chinatown. Raw, which is the charm.',q:'Section 8 Tattersalls Lane Melbourne'},
+ {n:'Berlin Bar',c:'drinks',s:'CBD, Corrs Lane',a:-37.8114,o:144.9688,src:M,x:'Hidden upstairs, ring the doorbell. Split into East and West Berlin.',q:'Berlin Bar Corrs Lane Melbourne'},
+ {n:'Bar Clara',c:'drinks',s:'Chinatown',a:-37.8110,o:144.9704,src:M,x:'Little cocktail bar under Chinatown with seasonal drinks.',q:'Bar Clara 87 Little Bourke St Melbourne'},
+ {n:'Whitehart Bar',c:'drinks',s:'CBD, Whitehart Lane',a:-37.8136,o:144.9580,src:M,x:'Container bar in a converted car park with live music and food trucks.',q:'Whitehart Bar Whitehart Lane Melbourne'},
+ {n:'Cookie',c:'drinks',s:'CBD, Curtin House',a:-37.8120,o:144.9652,src:M,x:'Thai restaurant, beer hall and cocktail bar on level 1 of Curtin House. Broadsheet flags good veg options. Rooftop bar upstairs too.',v:2,q:'Cookie Curtin House Swanston St Melbourne'},
+ {n:'Brunswick Hotel',c:'drinks',s:'Brunswick, Sydney Rd',a:-37.7711,o:144.9605,src:M,x:'Start of a Sydney Rd crawl.',q:'Brunswick Hotel Sydney Rd Brunswick'},
+ {n:'The Espy',c:'drinks',s:'St Kilda',a:-37.8641,o:144.9745,src:M,x:'St Kilda institution with bands, right on the Esplanade.',q:'The Espy St Kilda'},
+ {n:'Republica',c:'drinks',s:'St Kilda',a:-37.8628,o:144.9733,src:M,x:'On the sand at the St Kilda Sea Baths. Sunset drinks.',q:'Republica St Kilda Sea Baths'},
+ {n:'Sydney Road crawl',c:'drinks',s:'Brunswick',a:-37.7660,o:144.9608,src:M,x:'Just walk down Sydney Road and pop into whatever looks good.',q:'Sydney Road Brunswick'},
+ {n:'Brunswick Street crawl',c:'drinks',s:'Fitzroy',a:-37.7965,o:144.9779,src:M,x:'Same deal: walk Brunswick St and follow your nose.',q:'Brunswick Street Fitzroy'},
+ {n:'Smith Street crawl',c:'drinks',s:'Collingwood',a:-37.8000,o:144.9840,src:M,x:'One street over from Brunswick St and just as good.',q:'Smith Street Collingwood'},
+ {n:"Caretaker's Cottage",c:'drinks',s:'CBD',a:-37.8093,o:144.9640,src:'Time Out',x:'Top of Time Out\'s best bars list. Tiny, with a standout martini.',q:"Caretaker's Cottage Melbourne"},
+ {n:'Apollo Inn',c:'drinks',s:'CBD, Flinders Lane',a:-37.8158,o:144.9690,src:'Time Out',x:'Andrew McConnell\'s 30-seat cocktail bar. Book ahead.',q:'Apollo Inn Flinders Lane Melbourne'},
+ {n:'Black Pearl',c:'drinks',s:'Fitzroy, Brunswick St',a:-37.7989,o:144.9785,src:'Time Out',x:'Long-running, family-run, constantly changing cocktail list. Try the Attic upstairs.',q:'Black Pearl Brunswick St Fitzroy'},
+ {n:'Above Board',c:'drinks',s:'Collingwood',a:-37.7976,o:144.9840,src:'Time Out',x:'Tiny counter bar, great solo with a chat to the bartender.',q:'Above Board Collingwood'},
+ // LATE
+ {n:'Revs (Revolver Upstairs)',c:'late',s:'Prahran, Chapel St',a:-37.8495,o:144.9935,src:M,x:'After-hours institution. Weekend sessions run right through to Sunday morning.',q:'Revolver Upstairs 229 Chapel St Prahran'},
+ {n:'Onesixone',c:'late',s:'Prahran, High St',a:-37.8522,o:144.9912,src:M,x:'Prahran house music institution with a rooftop.',q:'Onesixone 161 High St Prahran'},
+ {n:'Glamorama',c:'late',s:'Fitzroy, Brunswick St',a:-37.7964,o:144.9790,src:M,x:'Red-lit dance floor, queues down Brunswick St on Fridays and Saturdays. Get there early.',q:'Glamorama 393 Brunswick St Fitzroy'},
+ // CULTURE
+ {n:'NGV International',c:'culture',s:'Southbank, St Kilda Rd',a:-37.8226,o:144.9689,src:M,src2:'Time Out',x:'Free permanent collection and daily free tours. Don\'t miss the stained-glass ceiling in the Great Hall.',q:'NGV International St Kilda Rd'},
+ {n:'Ian Potter Centre (NGV Australia)',c:'culture',s:'Fed Square',a:-37.8179,o:144.9688,src:'Time Out',x:'The NGV\'s Australian collection, a short walk across the river from NGV International.',q:'Ian Potter Centre NGV Australia Federation Square'},
+ {n:'ACMI',c:'culture',s:'Fed Square',a:-37.8175,o:144.9697,src:'Time Out',x:'Museum of screen culture with free exhibitions on top of the paid ones.',q:'ACMI Federation Square'},
+ {n:'Koorie Heritage Trust',c:'culture',s:'Fed Square',a:-37.8180,o:144.9708,src:'Time Out',x:'Free gallery of Aboriginal art and culture.',q:'Koorie Heritage Trust Federation Square'},
+ {n:'State Library Victoria',c:'culture',s:'CBD, Swanston St',a:-37.8098,o:144.9652,src:'Time Out',x:'Free to visit. Go up to look down into the Dome Reading Room, and there are daily tours.',q:'State Library Victoria'},
+ {n:'ACCA',c:'culture',s:'Southbank',a:-37.8262,o:144.9668,src:'Time Out',x:'Contemporary art in a rusty steel building. Free exhibitions.',q:'ACCA Sturt St Southbank'},
+ {n:'Australian Music Vault',c:'culture',s:'Arts Centre, Southbank',a:-37.8212,o:144.9683,src:'Time Out',x:'Free exhibition of Aussie music history inside Arts Centre Melbourne.',q:'Australian Music Vault Arts Centre Melbourne'},
+ {n:'Royal Botanic Gardens',c:'culture',s:'South Yarra',a:-37.8304,o:144.9796,src:'Time Out',x:'Free guided tours Tuesday to Sunday. Walk The Tan loop around the outside.',q:'Royal Botanic Gardens Melbourne'},
+ // WANDER
+ {n:'St Kilda',c:'wander',s:'Acland St, foreshore, pier, beach',a:-37.8655,o:144.9735,src:M,x:'Acland St, the foreshore, the pier and the beach. Time Out says you can see the little penguins at the pier, but bookings are essential.',q:'St Kilda Pier'},
+ {n:'Middle Brighton Pier',c:'wander',s:'Brighton',a:-37.9115,o:144.9835,src:M,x:'Long pier walk with city views back across the bay.',q:'Middle Brighton Pier'},
+ {n:'Brighton bathing boxes',c:'wander',s:'Dendy Street Beach',a:-37.9285,o:144.9905,src:M,x:'Go for sunset.',q:'Brighton Bathing Boxes Dendy Street Beach'},
+ {n:'Smith St & Collingwood',c:'wander',s:'Collingwood',a:-37.8030,o:144.9875,src:M,x:'Shops, bars, cafes. Aunty Peg\'s and Proud Mary are right here.',q:'Smith Street Collingwood'},
+ {n:'Fitzroy',c:'wander',s:'Brunswick & Gertrude St',a:-37.8010,o:144.9790,src:M,x:'Brunswick St and Gertrude St for vintage shops, galleries and street art.',q:'Brunswick Street Fitzroy'},
+ {n:'Southbank Promenade',c:'wander',s:'Southbank',a:-37.8205,o:144.9640,src:M,x:'River walk with city views, links up with NGV and Fed Square.',q:'Southbank Promenade Melbourne'},
+ {n:'Yarraville',c:'wander',s:'Inner west',a:-37.8160,o:144.8898,src:M,x:'Suburb near the city that has a small village vibe to it. Check out the old Sun Theatre.',q:'Yarraville Village'},
+ {n:'Northcote',c:'wander',s:'High St',a:-37.7735,o:144.9995,src:M,x:'A ton of op shops along High St. Lunch at Tahina.',q:'High Street Northcote'},
+ {n:'Queen Vic Market',c:'wander',s:'CBD',a:-37.8076,o:144.9568,src:M,src2:'Time Out',x:'Browse the sheds and try the free samples.',q:'Queen Victoria Market'},
+ {n:'Prahran Market',c:'wander',s:'South Yarra',a:-37.8458,o:144.9900,src:M,x:'Fresh produce, deli stalls and Market Lane coffee.',q:'Prahran Market'},
+ {n:"Rose Street Artists' Market",c:'wander',s:'Fitzroy',a:-37.7984,o:144.9815,src:M,x:'Weekend market of local makers and artists.',q:"Rose Street Artists' Market Fitzroy"}
+];
+P.forEach((p,i)=>p.id='p'+i);
+
+const NEAR=[
+ ['','Pick a spot to sort by distance'],
+ ['gps','My current location (GPS)'],
+ ['cbd','CBD',-37.8136,144.9631],['southbank','Southbank',-37.8226,144.9640],['fitzroy','Fitzroy',-37.7985,144.9785],
+ ['collingwood','Collingwood',-37.8030,144.9860],['carlton','Carlton',-37.8000,144.9670],['nmelb','North Melbourne',-37.8000,144.9460],
+ ['brunswick','Brunswick',-37.7700,144.9610],['northcote','Northcote',-37.7750,144.9995],['richmond','Richmond',-37.8200,144.9950],
+ ['smelb','South Melbourne',-37.8330,144.9580],['prahran','South Yarra / Prahran',-37.8490,144.9930],['stkilda','St Kilda',-37.8660,144.9790],
+ ['brighton','Brighton',-37.9120,144.9890],['yarraville','Yarraville',-37.8160,144.8900],['custom','My spot on the map']
+];
+
+const km=(a1,o1,a2,o2)=>{const r=Math.PI/180,dA=(a2-a1)*r,dO=(o2-o1)*r,h=Math.sin(dA/2)**2+Math.cos(a1*r)*Math.cos(a2*r)*Math.sin(dO/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem('nm_'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('nm_'+k,JSON.stringify(v))}catch(e){}}};
+const S={cat:store.get('cat')||'all',veg:!!store.get('veg'),near:store.get('near')||'',me:store.get('me')||null,sel:null,tap:false,src:store.get('src')||'all',closed:store.get('closed')||{}};
+if(!CAT[S.cat])S.cat='all';
+if(S.near==='gps'){S.near='';S.me=null}
+
+const box=document.querySelector('.mapbox');
+const map=L.map('map',{zoomControl:false,tap:true}).setView([-37.8135,144.9680],14);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+L.control.zoom({position:'topright'}).addTo(map);
+const pinLayer=L.layerGroup().addTo(map);let meLayer=null;
+function center(la,lo,z){map.setView([la,lo],z)}
+const JUMPS=[['All',-37.835,144.955,12],['CBD',-37.8135,144.9635,15],['Fitzroy & Collingwood',-37.8000,144.9815,15],['Carlton & Brunswick',-37.7860,144.9630,14],['Southbank & South Melb',-37.8255,144.9640,15],['Prahran',-37.8470,144.9900,15],['St Kilda',-37.8650,144.9760,15],['Northcote',-37.7720,145.0000,15]];
+document.getElementById('jump').innerHTML=JUMPS.map((j,i)=>`<button data-j="${i}">${esc(j[0])}</button>`).join('');
+document.getElementById('jump').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const j=JUMPS[b.dataset.j];center(j[1],j[2],j[3])});
+['click','dblclick','mousedown','touchstart','pointerdown','wheel'].forEach(ev=>{document.getElementById('jump').addEventListener(ev,e=>e.stopPropagation());document.getElementById('pop').addEventListener(ev,e=>e.stopPropagation())});
+map.on('click',e=>{if(!S.tap)return;S.me=[e.latlng.lat,e.latlng.lng];S.near='custom';S.tap=false;save();syncTools();render()});
+function locate(){
+ const st=document.getElementById('hint');
+ if(!navigator.geolocation){st.textContent='This browser can\'t share your location. Pick a suburb instead.';return}
+ st.style.display='';st.textContent='Finding you...';
+ navigator.geolocation.getCurrentPosition(pos=>{S.me=[pos.coords.latitude,pos.coords.longitude];S.near='gps';S.tap=false;syncTools();render();center(S.me[0],S.me[1],15)},
+  err=>{st.textContent=err.code===1?'Location is blocked. Allow it in your browser settings, or pick a suburb.':'Couldn\'t find your location. Pick a suburb instead.';S.near=S.me?S.near:'';syncTools()},{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+}
+
+// UI
+const tabs=document.getElementById('tabs');
+tabs.innerHTML=CATS.map(c=>`<button class="tab" data-c="${c.id}" style="--c:${c.col}" aria-pressed="false"><i></i>${esc(c.name)}</button>`).join('');
+tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;S.cat=b.dataset.c;S.sel=null;save();render()});
+const near=document.getElementById('near');
+near.innerHTML=NEAR.map(n=>`<option value="${n[0]}">${esc(n[1])}</option>`).join('');
+near.addEventListener('change',()=>{S.near=near.value;if(S.near==='gps'){locate();return}if(S.near&&S.near!=='custom'){const n=NEAR.find(x=>x[0]===S.near);S.me=[n[2],n[3]]}if(!S.near)S.me=null;if(S.near==='custom'&&!S.me){S.tap=true}save();syncTools();render();if(S.me)center(S.me[0],S.me[1],15)});
+const veg=document.getElementById('veg');
+veg.onclick=()=>{S.veg=!S.veg;save();syncTools();render()};
+const tapb=document.getElementById('tapmode');
+tapb.onclick=()=>{S.tap=!S.tap;syncTools()};
+function syncTools(){
+ near.value=S.near||'';veg.setAttribute('aria-pressed',S.veg);tapb.setAttribute('aria-pressed',S.tap);
+ tapb.textContent=S.tap?'Now tap the map':'Tap map to set my spot';
+ box.classList.toggle('tap',S.tap);
+ document.getElementById('hint').textContent=S.tap?'Tap where you are on the map.':'Tap a pin for details. Use My current location to see what\'s near you.';
+}
+function save(){store.set('src',S.src);store.set('closed',S.closed);store.set('cat',S.cat);store.set('veg',S.veg);store.set('near',S.near);store.set('me',S.me)}
+
+const dist=p=>S.me?km(S.me[0],S.me[1],p.a,p.o):null;
+const fmt=d=>d==null?'':d<1?Math.round(d*1000/10)*10+' m · '+Math.max(1,Math.round(d*12.5))+' min walk':d<3?d.toFixed(1)+' km · '+Math.round(d*12.5)+' min walk':d.toFixed(1)+' km · tram or Uber';
+const maps=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.q||p.n+' '+p.s+' VIC');
+
+const SRC=[['all','All picks',()=>true],['m',"Matty's picks",p=>p.src===M],['to','Time Out picks',p=>p.src==='Time Out'||p.src2==='Time Out'],['bs','Broadsheet picks',p=>p.src==='Broadsheet'||p.src2==='Broadsheet'],['ot','Other guides',p=>![M,'Time Out','Broadsheet'].includes(p.src)]];
+const SF=Object.fromEntries(SRC.map(x=>[x[0],x[2]]));if(!SF[S.src])S.src='all';
+const srcs=document.getElementById('srcs');
+function drawSrcs(){srcs.innerHTML=SRC.map(([k,l,f])=>`<button data-s="${k}" aria-pressed="${S.src===k}">${esc(l)}<span>${P.filter(p=>f(p)&&(S.cat==='all'||p.c===S.cat)&&(!S.veg||p.v)).length}</span></button>`).join('')}
+srcs.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;S.src=b.dataset.s;S.sel=null;save();render()});
+function visible(){return P.filter(p=>(S.cat==='all'||p.c===S.cat)&&(!S.veg||p.v)&&SF[S.src](p))}
+function card(p){
+ const c=CAT[p.c],d=dist(p);
+ const tags=[];
+ if(p.src===M)tags.push('<span class="tg m">Matty\'s pick</span>');
+ const ext=p.src===M?p.src2:p.src;
+ if(ext)tags.push(`<span class="tg">${esc(ext)} pick</span>`);
+ if(p.v===1)tags.push('<span class="tg v">&#127807; Veg or vegan</span>');
+ if(p.v===2)tags.push('<span class="tg v">&#127807; Good veg options</span>');
+ if(p.k)tags.push('<span class="tg s">Past its prime</span>');
+ return `<article class="card${p.k?' skip':''}${S.sel===p.id?' hl':''}" id="${p.id}" style="--c:${c.col}">
+  <div class="cat">${esc(c.name)}</div><div class="top"><div><h3>${esc(p.n)}</h3><div class="where">${esc(p.s)}</div></div>${d!=null?`<div class="dist">${esc(fmt(d))}</div>`:''}</div>
+  <div class="tags">${tags.join('')}</div>
+  ${p.t?`<p>${p.src===M?'<b>Matty:</b> ':''}${esc(p.t)}</p>`:''}
+  ${p.quote?`<blockquote>"${esc(p.quote)}"</blockquote>`:''}
+  ${p.x?`<p>${esc(p.x)}</p>`:''}
+  <div class="acts"><a href="${maps(p)}" target="_blank" rel="noopener">Directions</a><button data-show="${p.id}">Show on map</button></div>
+ </article>`;
+}
+function render(){
+ tabs.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.cat));
+ drawSrcs();
+ let list=visible();
+ if(S.me)list=list.slice().sort((a,b)=>(a.k||0)-(b.k||0)||dist(a)-dist(b));
+ const cards=document.getElementById('cards');
+ document.getElementById('lt').textContent=CAT[S.cat].name;
+ {const ab=document.getElementById('all');ab.hidden=!!S.me;}
+ document.getElementById('ct').textContent=list.length+' spots'+(S.me?' · nearest first':'')+(S.veg?' · veggie friendly':'')+(S.src!=='all'?' · '+SRC.find(x=>x[0]===S.src)[1]:'');
+ if(!list.length){cards.innerHTML='<div class="empty">Nothing matches these filters in this category. Try All picks, or turn off the veggie filter.</div>'}
+ else if(S.me){cards.innerHTML=list.map(card).join('')}
+ else{
+  const order=S.cat==='all'?CATS.slice(1).map(c=>c.id):[S.cat];
+  const grp=(key,title,col,extra,items)=>{const open=!S.closed[key];return `<div class="grp${open?'':' shut'}"><button class="sec" style="--c:${col}" data-g="${key}" aria-expanded="${open}"><span class="st">${esc(title)}</span><span class="n">${items.length}</span><span class="chev" aria-hidden="true"></span>${extra}</button><div class="gb">${items.map(card).join('')}</div></div>`};
+  cards.innerHTML=order.map(cid=>{
+   const g=list.filter(p=>p.c===cid);if(!g.length)return'';
+   const main=g.filter(p=>!p.k).sort((a,b)=>(a.src===M?0:1)-(b.src===M?0:1));
+   const skip=g.filter(p=>p.k);
+   const c=CAT[cid];
+   const extra=cid==='late'?'<small>Post-club feed: Stalactites on Lonsdale St is open 24 hours.</small>':'';
+   return (main.length?grp(cid,c.name,c.col,extra,main):'')+(skip.length?grp(cid+'-skip','Skip these','var(--food)','<small>All unreal back in the day. Still fine, just not what they were.</small>',skip):'');
+  }).join('');
+ }
+ // pins
+ const vis=new Set(list.map(p=>p.id));
+ pinLayer.clearLayers();
+ P.filter(p=>vis.has(p.id)).sort((a,b)=>(a.id===S.sel)-(b.id===S.sel)).forEach(p=>{
+  const sel=p.id===S.sel;
+  L.circleMarker([p.a,p.o],{radius:sel?11:8,color:'#fff',weight:2,fillColor:CAT[p.c].hex,fillOpacity:p.k?.5:1}).bindTooltip(esc(p.n),{direction:'top',offset:[0,-8]}).on('click',ev=>{L.DomEvent.stopPropagation(ev);select(p.id,true)}).addTo(pinLayer);
+ });
+ if(meLayer){meLayer.remove();meLayer=null}
+ if(S.me){meLayer=L.layerGroup([L.circleMarker(S.me,{radius:18,stroke:false,fillColor:'#1a73e8',fillOpacity:.18,interactive:false}),L.circleMarker(S.me,{radius:8,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1,interactive:false})]).addTo(map)}
+ popup();
+}
+function popup(){
+ const el=document.getElementById('pop'),p=P.find(x=>x.id===S.sel);
+ document.getElementById('hint').style.display=p?'none':'';
+ if(!p){el.className='pop';el.innerHTML='';return}
+ const c=CAT[p.c],d=dist(p);
+ el.className='pop on';el.style.borderTopColor=c.hex;
+ el.innerHTML=`<button class="x" aria-label="Close">&times;</button><h3 style="color:${c.hex}">${esc(p.n)}</h3><p>${esc(p.s)}${d!=null?' · '+esc(fmt(d)):''}<br>${esc(p.t||p.x||'')}</p><div class="acts"><a href="${maps(p)}" target="_blank" rel="noopener">Directions</a><button data-card="${p.id}">See details</button></div>`;
+}
+function select(id,fromMap){
+ {const q=P.find(x=>x.id===id);if(q){delete S.closed[q.k?q.c+'-skip':q.c];save()}}
+ S.sel=id;render();
+ const p=P.find(x=>x.id===id);
+ if(!fromMap&&p){center(p.a,p.o,16);const mb=box.getBoundingClientRect();if(mb.top<0||mb.top>innerHeight*.5)box.scrollIntoView({behavior:'smooth',block:'start'})}
+}
+document.getElementById('cards').addEventListener('click',e=>{const h=e.target.closest('[data-g]');if(h){const k=h.dataset.g;S.closed[k]=!S.closed[k];save();const g=h.parentElement;g.classList.toggle('shut',!!S.closed[k]);h.setAttribute('aria-expanded',!S.closed[k]);return}const b=e.target.closest('[data-show]');if(b)select(b.dataset.show,false)});
+document.getElementById('all').addEventListener('click',()=>{const anyOpen=[...document.querySelectorAll('[data-g]')].some(b=>b.getAttribute('aria-expanded')==='true');document.querySelectorAll('[data-g]').forEach(b=>S.closed[b.dataset.g]=anyOpen);save();render()});
+document.getElementById('pop').addEventListener('click',e=>{
+ if(e.target.closest('.x')){S.sel=null;render();return}
+ const b=e.target.closest('[data-card]');if(b){const el=document.getElementById(b.dataset.card);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}
+});
+
+document.getElementById('gpsb').onclick=locate;
+syncTools();
+render();if(S.me)center(S.me[0],S.me[1],15);
+window.addEventListener('resize',()=>map.invalidateSize());
+}
+</script>
+</body>
+</html>
